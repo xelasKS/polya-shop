@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DEBUG: "0"
+      DB_PATH: /data/shop.sqlite3
+      SECRET_KEY: ${SECRET_KEY:-}
+      SEED_DEMO: ${SEED_DEMO:-1}
+    volumes:
+      - shop_data:/data
+volumes:
+  shop_data:
