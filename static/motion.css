@@ -1,0 +1,65 @@
+/* Состояния, общие для всех режимов движения */
+:root{--ease:cubic-bezier(.2,.75,.18,1)}
+.logo img,footer img{width:30px;height:30px}
+.logo{font-size:23px;gap:6px}
+footer img{width:22px;height:22px;margin-right:-10px}
+header{background:#ffffffce;box-shadow:0 1px 0 #0000000a}
+.hero{position:relative;isolation:isolate}
+.hero:before{
+  content:"";position:absolute;z-index:-1;inset:0;
+  background:radial-gradient(ellipse 44% 55% at 72% 55%,#d5e6ff99,transparent);
+}
+.hero img{mix-blend-mode:multiply}
+.hero h1 span{
+  background:linear-gradient(115deg,#144fae 4%,#458ff8 29%,#7468e6 55%,#276ad8 85%);
+  background-size:180% 100%;background-clip:text;color:transparent;
+  padding-bottom:.09em;
+}
+.intro button{align-items:center;gap:10px}
+.intro button:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:1.7px 1.7px 0 0;transform:rotate(45deg)}
+.bag{transform-origin:center top}
+article .art{overflow:visible}
+article .photo{mix-blend-mode:multiply}
+.card-link{isolation:isolate}
+.cart-flight{position:fixed;z-index:20;pointer-events:none;border-radius:20%;background:white;box-shadow:0 6px 28px #10234424;overflow:hidden}
+@media(max-width:680px){
+  .hero:before{background:radial-gradient(ellipse 50% 30% at 50% 69%,#dbe9ff,transparent)}
+  .logo img{width:26px;height:26px}
+  footer img{display:none}
+}
+@media(forced-colors:active){.hero h1 span{color:CanvasText}}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes enter{from{opacity:0;translate:0 24px;filter:blur(6px)}to{opacity:1;translate:0;filter:blur(0)}}
+  @keyframes arrive{from{opacity:0;scale:.86;rotate:-6deg;translate:0 40px}to{opacity:1;scale:1;rotate:0deg;translate:0}}
+  @keyframes tint{from{background-position:100% 50%}to{background-position:0 50%}}
+  @keyframes unfold{from{opacity:0;transform:perspective(180px) rotateY(-80deg)}to{opacity:1;transform:perspective(180px) rotateY(0)}}
+  @keyframes lift{from{opacity:0;translate:0 32px;scale:.97}to{opacity:1;translate:0;scale:1}}
+  @keyframes toast{0%{opacity:0;translate:0 24px}12%,90%{opacity:1;translate:0}100%{opacity:0;translate:0 10px}}
+  .logo img{animation:unfold .85s var(--ease) backwards;transition:rotate .45s var(--ease)}
+  .logo:hover img{rotate:-12deg}
+  .intro h1,.intro p,.intro button{animation:enter .85s var(--ease) backwards}
+  .intro h1 span{animation:tint 2.8s var(--ease) backwards}
+  .intro p{animation-delay:.12s}
+  .intro button{animation-delay:.22s}
+  .intro button:after{transition:translate .3s var(--ease)}
+  .intro button:hover:after{translate:3px 0}
+  .hero img{animation:arrive 1.15s var(--ease) backwards;transform:translateY(var(--drift,0px)) scale(var(--zoom,1))}
+  .hero .intro{transform:translateY(var(--text-drift,0px));opacity:var(--alpha,1)}
+  #catalog>.row,.tabs,#filters:not([hidden]),.columns form,.detail>div,main>h1,main>.row{animation:enter .65s var(--ease) backwards}
+  .detail>div:nth-child(2),.columns form:nth-child(2){animation-delay:.09s}
+  .detail .art{animation:arrive .85s var(--ease) backwards}
+  .awaiting{opacity:0}
+  .appearing{animation:lift .68s var(--ease) var(--delay,0ms) backwards}
+  .photo{transition:transform .65s var(--ease)}
+  @media(hover:hover){
+    article:hover .photo{transform:scale(1.065) rotate(-2deg)}
+    .detail .art:hover .photo{transform:scale(1.09)}
+    .cart-product:hover .photo{transform:scale(1.06)}
+  }
+  article{transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+  #notice:not([hidden]){animation:toast 4s var(--ease) both}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  article:hover,button:active{transform:none}
+}

@@ -1,4 +1,5 @@
 import {api, all, signed, logout} from './api.js';
+import {watchCards, cartFeedback} from './motion.js';
 import * as cart from './cart.js';
 import {art} from './art.js';
 
@@ -12,6 +13,7 @@ function notify(message) {
   const box = document.querySelector('#notice');
   box.textContent = message;
   box.hidden = false;
+  box.getAnimations().forEach(animation=>{animation.currentTime=0;});
   clearTimeout(timer);
   timer = setTimeout(()=>box.hidden=true,4000);
 }
@@ -31,10 +33,12 @@ function cards(products) {
 async function home() {
   const [categories,promos] = await Promise.all([all('categories/'),all('promotions/?active=1')]);
   const featured = promos[0];
+  const title = featured?.title || 'Поля для идей';
+  const split = title.lastIndexOf(' ') + 1;
   const deadline = featured && new Date(featured.ends_at).toLocaleDateString('ru-RU',{month:'long',day:'numeric'});
   app.innerHTML = `<section class="hero">
     <div class="intro">
-      <h1>${featured?esc(featured.title):'Поля для идей'}</h1>
+      <h1>${esc(title.slice(0,split))}<span>${esc(title.slice(split))}</span></h1>
       <p>${featured?'Скидка '+featured.percent+'% до '+deadline:'Блокноты, карандаши и аксессуары'}</p>
       <button type="button" data-promo="${featured?.id || ''}">${featured?'Смотреть подборку':'К покупкам'}</button>
     </div>
@@ -81,6 +85,7 @@ async function filter(page) {
   document.querySelector('#results').innerHTML = (data.count?cards(data.results):'<p>Товаров не найдено</p>')+
     `<div class="actions">${data.previous?'<button data-page="'+(page-1)+'">Назад</button>':''}
     ${data.next?'<button data-page="'+(page+1)+'">Далее</button>':''}</div>`;
+  watchCards();
 }
 async function product(id) {
   if (!/^\d+$/.test(id)) throw Error('Неверный номер товара');
@@ -131,8 +136,9 @@ async function render() {
     else if (page==='cart') await basket();
     else if (page==='profile') await profile();
     else await home();
+    if (page === 'profile') watchCards();
     if (page === 'catalog') document.querySelector('#catalog').scrollIntoView();
-    else window.scrollTo(0,0);
+    else window.scrollTo({top:0,behavior:'instant'});
   } catch(e) {
     app.innerHTML = '<p>'+esc(e.message)+'</p><a href="#home">К каталогу →</a>';
   }
@@ -143,7 +149,7 @@ app.addEventListener('click',async event=>{
   const d = button.dataset;
   button.disabled = true;
   try {
-    if (d.add) {await cart.add(+d.add); await header(); notify('Товар добавлен в корзину');}
+    if (d.add) {await cart.add(+d.add); cartFeedback(button); await header(); notify('Товар добавлен в корзину');}
     if (d.item) {await cart.change(d.item,+d.qty); await basket(); await header();}
     if ('logout' in d) {logout(); await render();}
     if (d.page) {await filter(+d.page); document.querySelector('#catalog').scrollIntoView();}
