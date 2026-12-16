@@ -12,6 +12,7 @@
 <link rel="preload" as="image" href="{% static 'hero.png' %}">
 <link rel="stylesheet" href="{% static 'book.css' %}">
 <link rel="stylesheet" href="{% static 'glass.css' %}">
+<link rel="stylesheet" href="{% static 'panels.css' %}">
 </head>
 <body>
 <svg class="optics" aria-hidden="true" width="0" height="0">
@@ -37,6 +38,9 @@
 <i class="mini"><i></i><i></i><i></i></i><i class="mini"><i></i><i></i><i></i></i></span><span class="brand">Поля</span></a>
 <a href="#home" class="home-link">Главная</a>
 <a href="#catalog" id="catalogLink">Каталог</a>
+<button type="button" id="find" class="icon" aria-label="Поиск" aria-keyshortcuts="Control+K Meta+K" title="Поиск (Ctrl + K)">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+</button>
 <button type="button" id="theme" class="icon" aria-label="Сменить тему">
   <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg>
   <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>
@@ -46,6 +50,37 @@
 </nav></header>
 <main id="app"></main>
 <dialog id="viewer" aria-label="Фотография товара"><button class="icon close" aria-label="Закрыть">×</button><div class="large-photo"></div></dialog>
+<dialog class="glass-panel" id="spotlight" aria-label="Поиск по магазину">
+  <div class="search-bar">
+    <svg class="search-symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input type="search" aria-label="Найти товар" autocomplete="off" placeholder="Поиск по магазину" autofocus>
+    <button class="icon close" aria-label="Закрыть поиск">×</button>
+  </div>
+  <div class="matches"></div>
+  <div class="key-hints"><span>↑ ↓ Выбрать</span><span>↵ Открыть</span><span>Esc Закрыть</span></div>
+</dialog>
+<dialog class="glass-panel" id="drawer" aria-label="Корзина">
+  <div class="row"><h2>Корзина</h2><button class="icon close" aria-label="Закрыть корзину">×</button></div>
+  <div class="shopping">
+    <div class="contents"></div>
+    <div class="summary" hidden>
+      <div class="row"><span>Итого</span><output></output></div>
+      <a href="#profile" class="pill signin">Войти для оформления</a>
+      <form id="order" class="stack">
+        <h3>Доставка</h3>
+        <input required name="recipient" aria-label="Получатель" placeholder="Получатель" autocomplete="name">
+        <input required name="phone" aria-label="Телефон" placeholder="Телефон" type="tel" autocomplete="tel">
+        <input required name="address" aria-label="Адрес доставки" placeholder="Адрес доставки" autocomplete="street-address">
+        <button>Оформить заказ</button>
+      </form>
+    </div>
+  </div>
+  <div class="success" hidden role="status">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><path d="m28 50 15 15 29-31"/></svg>
+    <h2>Заказ оформлен</h2><p></p><a class="pill" href="#profile">Мои заказы</a>
+  </div>
+  <p class="error" role="alert"></p>
+</dialog>
 <footer><img src="{% static 'mark.svg' %}" alt=""><span>Поля</span> Канцелярские товары <a href="#home">В магазин ↑</a></footer>
 <div role="status" id="notice" hidden></div>
 <script type="module" src="{% static 'shop.js' %}"></script>

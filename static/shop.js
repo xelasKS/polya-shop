@@ -1,3 +1,4 @@
+import {setupPanels,closePanels} from './panels.js';
 import {confirmAdd, openPhoto} from './surface.js';
 import {mountBook, closeBook} from './book.js';
 import {api, all, signed, logout} from './api.js';
@@ -105,18 +106,8 @@ async function product(id) {
     <select name="stars" aria-label="Оценка">${[5,4,3,2,1].map(s=>'<option value="'+s+'">'+s+' ★</option>').join('')}</select>
     <textarea name="text" required placeholder="Ваш отзыв"></textarea><button>Отправить</button></form>`:'<a href="#profile">Войдите, чтобы оставить отзыв →</a>'}`;
 }
-async function basket() {
-  const entries = await cart.items();
-  app.innerHTML = '<h1>Корзина</h1>'+(entries.length?entries.map(i=>`
-    <div class="row line"><a class="cart-product" href="#product/${i.details.id}">${art(i.details)}${esc(i.details.name)}</a><div class="actions">
-    <button class="soft" data-item="${i.id}" data-qty="${i.quantity-1}">−</button>${i.quantity}
-    <button class="soft" data-item="${i.id}" data-qty="${i.quantity+1}">+</button>
-    <b>${rub(i.subtotal)}</b><button class="soft" data-item="${i.id}" data-qty="0">Удалить</button></div></div>`).join('')+
-    '<h2>Итого '+rub(entries.reduce((sum,i)=>sum+i.subtotal,0))+'</h2>'+
-    (signed()?`<form id="order" class="stack">${field('recipient','Получатель')}${field('phone','Телефон','tel')}
-    ${field('address','Адрес доставки')}<button>Оформить заказ</button></form>`:'<a class="pill" href="#profile">Войти для оформления</a>'):
-    '<p>Здесь пока пусто. <a href="#catalog">Открыть каталог →</a></p>');
-}
+const openCart = setupPanels({esc,rub,header});
+window.addEventListener('polya:profile',()=>profile().catch(e=>notify(e.message)));
 async function profile() {
   if (!signed()) {
     const login = field('username','Логин')+field('password','Пароль','password');
@@ -139,7 +130,7 @@ async function render() {
     const [page,id] = location.hash.slice(1).split('/');
     await header();
     if (page==='product') await product(id);
-    else if (page==='cart') await basket();
+    else if (page==='cart') {history.replaceState(null,'','#catalog'); await home(false); await openCart();}
     else if (page==='profile') await profile();
     else await home(page !== 'catalog');
     if (page === 'profile') watchCards();
@@ -151,13 +142,12 @@ async function render() {
   }
 }
 app.addEventListener('click',async event=>{
-  const button = event.target.closest('button[type="button"],button[data-add],button[data-item],button[data-logout],button[data-promo],button[data-page]');
+  const button = event.target.closest('button[type="button"],button[data-add],button[data-logout],button[data-promo],button[data-page]');
   if (!button) return;
   const d = button.dataset;
   button.disabled = true;
   try {
     if (d.add) {await cart.add(+d.add); cartFeedback(button); confirmAdd(button); await header(); notify('Товар добавлен в корзину');}
-    if (d.item) {await cart.change(d.item,+d.qty); await basket(); await header();}
     if ('logout' in d) {logout(); await render();}
     if (d.page) {await filter(+d.page); document.querySelector('#catalog').scrollIntoView();}
     if ('reset' in d || 'promo' in d || 'category' in d) {
@@ -185,16 +175,11 @@ app.addEventListener('submit',async event=>{
       sessionStorage.access=tokens.access;
       sessionStorage.refresh=tokens.refresh;
       try {await cart.merge();} catch(e) {notify('Часть корзины не перенесена. '+e.message);}
-      if (await cart.count()) {location.hash='cart'; return;}
+      if (await cart.count()) {await render(); await openCart(); return;}
     }
     if (form.id==='review') await api('reviews/','POST',data);
     if (form.id==='password') {await api('auth/password/','POST',data); logout(); notify('Пароль изменён. Войдите снова.');}
-    if (form.id==='order') {
-      const order = await api('orders/','POST',data);
-      notify('Заказ № '+order.id+' оформлен');
-      location.hash='profile';
-      return;
-    }
+
     await render();
   } catch(e) {notify(e.message);} finally {button.disabled=false;}
 });
@@ -205,5 +190,5 @@ document.querySelectorAll('nav a,footer a').forEach(link => link.addEventListene
 }));
 const viewer = document.querySelector('#viewer');
 viewer.onclick = () => viewer.close();
-window.addEventListener('hashchange',()=>{viewer.close(); render();});
+window.addEventListener('hashchange',()=>{viewer.close(); closePanels(); render();});
 render();
