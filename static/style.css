@@ -1,0 +1,41 @@
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 5% 70px;max-width:1400px;background:#faf9f5;color:#242b22;font:16px/1.5 Arial,sans-serif}
+header,nav,.row,.actions,form{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{padding:24px 0}
+nav{gap:26px}
+a{text-decoration:none;color:inherit}
+a:hover{color:#b34b29}
+.logo,h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.04em}
+.logo{font-size:36px;font-weight:bold}
+h1,h2{font-size:clamp(32px,4vw,54px);line-height:1.1;margin:32px 0 22px}
+h2{font-size:32px}
+h3,p{margin:8px 0}
+button,.pill,input,select,textarea{font:inherit;border:1px solid #d5d6cc;padding:10px 16px;border-radius:12px;background:white;color:inherit;max-width:100%}
+button,.pill{cursor:pointer;border:0;background:#243f32;color:white}
+button:hover,.pill:hover{background:#426348;color:white}
+.soft{background:#eaece4;color:#25362e}
+.hero{position:relative;overflow:hidden;background:#e9cfa3;padding:4% 5%;border-radius:24px;margin-bottom:32px}
+.hero h1{max-width:60%;margin:14px 0 26px;font-size:clamp(36px,5vw,72px)}
+.hero .art{position:absolute;right:0;top:0;width:40%;height:100%;background:transparent;transform:rotate(12deg) scale(1.45);pointer-events:none}
+small,.muted,del{color:#646a61}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:30px 20px;margin:28px 0}
+.art{display:grid;place-items:center;position:relative;overflow:hidden;aspect-ratio:1.23;border-radius:16px;background:var(--paper)}
+.art svg{width:92%;height:100%;filter:drop-shadow(4px 10px 6px #49362235);transition:transform .25s}
+a:hover svg{transform:translateY(-4px) rotate(3deg)}
+.badge{position:absolute;top:12px;left:12px;background:#a33c21;color:white;padding:3px 10px;border-radius:30px}
+article .row{margin-top:9px}
+article button{padding:6px 15px}
+b{font-size:19px}
+.detail,.columns{display:grid;grid-template-columns:1fr 1fr;gap:5%;margin:28px 0}
+.stack{align-items:stretch;flex-direction:column;max-width:490px}
+.stack h2{margin-bottom:0}
+input[type=number]{width:128px}
+.line{padding:15px 0;border-bottom:1px solid #ddd}
+#notice{background:#273e31;color:white;padding:16px 24px;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);border-radius:14px;max-width:90%;z-index:5}
+@media(max-width:680px){
+header,nav{gap:12px;font-size:14px}.logo{font-size:28px}.pill,button,input,select{padding:9px}
+.detail,.columns{grid-template-columns:1fr;gap:14px}.grid{grid-template-columns:1fr 1fr;gap:20px 12px}
+h3,b{font-size:16px}.hero{padding:22px}.hero .art{right:-9%}.hero h1{font-size:31px}
+article .row{gap:5px}.badge{font-size:12px;top:5px;left:5px}
+}

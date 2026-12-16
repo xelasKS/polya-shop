@@ -1,0 +1,15 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Поля — магазин канцтоваров</title>
+<link rel="stylesheet" href="{% static 'style.css' %}">
+<header>
+<a class="logo" href="#home">✳ Поля</a>
+<nav><a href="#home">Каталог</a><a id="profile" href="#profile">Войти</a><a class="pill" href="#cart">Корзина <span id="count"></span></a></nav>
+</header>
+<main id="app"></main>
+<div role="status" id="notice" hidden></div>
+<script type="module" src="{% static 'shop.js' %}"></script>
+</html>
