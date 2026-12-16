@@ -31,3 +31,12 @@ export function art(p) {
   return `<div class="art" style="--paper:${paper}"><svg aria-hidden="true" viewBox="0 0 300 240">
     <g transform="rotate(-13 150 120)">${shape}</g></svg></div>`;
 }
+
+const tones = [
+  ['#77b9ff','#af92ff'], ['#6fcab8','#c6da9d'], ['#668cf1','#72cbe2'], ['#ff975d','#fcb5ad'],
+  ['#e7ac75','#ffe8a3'], ['#a6cd88','#6dd5c8'], ['#7b86de','#8697ce'], ['#f88886','#ffbd75']
+];
+export function accent(product) {
+  const index = photos.indexOf(product.name);
+  return tones[index<0 ? product.id % tones.length : index];
+}

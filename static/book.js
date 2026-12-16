@@ -1,3 +1,4 @@
+import {directBook} from './cinema.js';
 import {art} from './art.js';
 
 let dispose;
@@ -35,13 +36,17 @@ export function mountBook(root, selection, esc, price) {
   const playback = region.querySelector('.playback');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0, playing = !reduced.matches, visible = false, hovering = false;
-  let timer, animation, touch;
+  let timer, animation, touch, queuedIndex;
+  const scene = directBook(region,items,reduced,target=>{
+    if (animation) queuedIndex=target;
+    else turn(target-index,true);
+  });
 
   function pages(i) {
     const item = items[i];
-    const label = i < bestsellers.length ? '№ '+(i+1)+' по продажам' : 'Выбор магазина';
+    const label = i < bestsellers.length ? '№ '+(i+1)+' по продажам' : item.category_name;
     return [
-      `<div class="paper copy"><div class="rank">${label}</div>
+      `<div class="paper copy"><div class="rank">${esc(label)}</div>
         <h2>${esc(item.name)}</h2><p>${esc(item.description)}</p>
         <div class="book-price">${price(item)}</div><span class="view-link">Подробнее ›</span>
       </div>`,
@@ -50,6 +55,7 @@ export function mountBook(root, selection, esc, price) {
   }
 
   function paint() {
+    scene.tint(index);
     spread.innerHTML = pages(index).join('');
     spread.href = '#product/' + items[index].id;
     spread.setAttribute('aria-label', items[index].name + ', подробнее');
@@ -58,16 +64,21 @@ export function mountBook(root, selection, esc, price) {
 
   function schedule() {
     clearTimeout(timer);
-    if (items.length > 1 && playing && visible && !hovering && !document.hidden &&
+    if (items.length > 1 && playing && visible && !hovering && !document.hidden && !document.querySelector('dialog[open]') &&
         !region.querySelector(':focus-visible') && !animation) {
       timer = setTimeout(()=>turn(1), 4800);
     }
   }
 
-  function turn(delta) {
+  function turn(delta, scrolling=false) {
     if (animation || !delta || items.length < 2) return;
     clearTimeout(timer);
     const next = (index + delta + items.length) % items.length;
+    scene.tint(next);
+    if (scrolling && region.classList.contains('opening')) {
+      volume.querySelector('.jacket')?.remove();
+      region.classList.remove('opening');
+    }
     if (reduced.matches) {
       index = next;
       paint();
@@ -89,13 +100,18 @@ export function mountBook(root, selection, esc, price) {
       {transform:'rotateY(0deg)'},
       {transform:`rotateY(${angle*.45}deg) skewY(${forward?-1:1}deg)`},
       {transform:`rotateY(${angle}deg)`}
-    ], {duration:1000, easing:'cubic-bezier(.42,0,.22,1)', fill:'forwards'});
+    ], {duration:scrolling ? 620 : 900, easing:'cubic-bezier(.42,0,.22,1)', fill:'forwards'});
     animation.onfinish = () => {
       index = next;
       paint();
       leaf.remove();
       animation = null;
       schedule();
+      if (queuedIndex != null) {
+        const target = queuedIndex;
+        queuedIndex = null;
+        turn(target-index,true);
+      }
     };
   }
 
@@ -141,13 +157,16 @@ export function mountBook(root, selection, esc, price) {
   const preference = () => {playing = !reduced.matches; updatePlayback();};
   reduced.addEventListener('change', preference);
   document.addEventListener('visibilitychange', schedule);
+  document.addEventListener('close', schedule,true);
   dispose = () => {
     visible = false;
     clearTimeout(timer);
+    scene.destroy();
     observer.disconnect();
     animation?.cancel();
     reduced.removeEventListener('change', preference);
     document.removeEventListener('visibilitychange', schedule);
+    document.removeEventListener('close', schedule,true);
   };
   paint();
   updatePlayback();

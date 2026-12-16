@@ -74,7 +74,10 @@ export function setupPanels({esc,rub,header}) {
       event.preventDefault();
       highlight(active + (event.key==='ArrowDown'?1:-1));
     }
-    if (event.key==='Enter') list.querySelector('.chosen')?.click();
+    if (event.key==='Enter') {
+      event.preventDefault();
+      list.querySelector('.chosen')?.click();
+    }
   };
   document.querySelector('#find').onclick = openSearch;
   document.addEventListener('keydown', event=>{

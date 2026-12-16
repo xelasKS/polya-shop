@@ -17,6 +17,7 @@
 body{background:var(--canvas)}
 ::selection{background:#4f91f94d}
 .optics{position:absolute;pointer-events:none}
+#catalog{scroll-margin-top:0}
 header{background:none;box-shadow:none;backdrop-filter:none;z-index:15;height:76px;padding-top:12px;pointer-events:none}
 nav,.glass-panel,.book-controls{
   isolation:isolate;color:var(--chrome);background:var(--glass);
@@ -104,3 +105,16 @@ html:has(dialog[open]){overflow:hidden}
   .scrolled nav{height:48px}
 }
 @media(max-width:380px){nav{padding-left:10px;font-size:12px;gap:4px}.logo{font-size:18px}.monogram{width:24px;height:24px}}
+
+/* В тёмной теме оставляем свет на страницах книги, приглушаем подложки фото. */
+[data-theme=dark] :is(article,.detail,.bag-line,.matches,.cart-flight,.zoom-photo) .art,
+[data-theme=dark] :is(.cart-flight,.zoom-photo,#viewer){
+  background:linear-gradient(145deg,#d5dbe8,#adb6c6);
+  isolation:isolate;
+}
+[data-theme=dark] :is(article,.detail,.bag-line,.matches,.cart-flight,.zoom-photo,#viewer) .photo{
+  mix-blend-mode:multiply;
+  filter:saturate(1.12);
+}
+[data-theme=dark] .hero img{filter:brightness(.78) saturate(1.12)}
+#app:not(:has(.story)) .hero{margin-bottom:20px}
