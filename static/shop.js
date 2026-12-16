@@ -1,3 +1,4 @@
+import {confirmAdd, openPhoto} from './surface.js';
 import {mountBook, closeBook} from './book.js';
 import {api, all, signed, logout} from './api.js';
 import {watchCards, cartFeedback} from './motion.js';
@@ -144,6 +145,7 @@ async function render() {
     if (page === 'profile') watchCards();
     if (page === 'catalog') document.querySelector('#catalog').scrollIntoView({behavior:'instant'});
     else window.scrollTo({top:0,behavior:'instant'});
+    if (page === 'product') openPhoto();
   } catch(e) {
     app.innerHTML = '<p>'+esc(e.message)+'</p><a href="#catalog">К каталогу →</a>';
   }
@@ -154,7 +156,7 @@ app.addEventListener('click',async event=>{
   const d = button.dataset;
   button.disabled = true;
   try {
-    if (d.add) {await cart.add(+d.add); cartFeedback(button); await header(); notify('Товар добавлен в корзину');}
+    if (d.add) {await cart.add(+d.add); cartFeedback(button); confirmAdd(button); await header(); notify('Товар добавлен в корзину');}
     if (d.item) {await cart.change(d.item,+d.qty); await basket(); await header();}
     if ('logout' in d) {logout(); await render();}
     if (d.page) {await filter(+d.page); document.querySelector('#catalog').scrollIntoView();}
@@ -201,5 +203,7 @@ document.querySelectorAll('nav a,footer a').forEach(link => link.addEventListene
   if (link.hash === '#catalog') document.querySelector('#catalog')?.scrollIntoView();
   else window.scrollTo({top:0});
 }));
-window.addEventListener('hashchange',render);
+const viewer = document.querySelector('#viewer');
+viewer.onclick = () => viewer.close();
+window.addEventListener('hashchange',()=>{viewer.close(); render();});
 render();
