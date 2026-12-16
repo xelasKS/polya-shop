@@ -1,0 +1,37 @@
+name: Docker Compose
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and start the shop
+        run: docker compose up -d --build
+      - name: Check the storefront, demo products and static files
+        run: |
+          curl --retry 25 --retry-delay 2 --retry-all-errors -fsS http://127.0.0.1:8000/ -o /tmp/store.html
+          grep -q 'Поля' /tmp/store.html
+          curl -fsS http://127.0.0.1:8000/static/shop.js -o /dev/null
+          curl -fsS http://127.0.0.1:8000/api/products/ | python -c 'import sys,json; assert json.load(sys.stdin)["count"] > 0'
+      - name: Check migrations and run tests
+        run: |
+          docker compose exec -T web python manage.py makemigrations --check --dry-run
+          docker compose exec -T web python manage.py test
+      - name: Show startup logs on failure
+        if: failure()
+        run: docker compose logs --no-color web
+      - name: Stop the test stack
+        if: always()
+        run: docker compose down
