@@ -1,3 +1,7 @@
+from rest_framework.exceptions import AuthenticationFailed
+from rest_framework_simplejwt.serializers import TokenRefreshSerializer
+from rest_framework_simplejwt.settings import api_settings
+from rest_framework_simplejwt.utils import get_md5_hash_password
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
@@ -36,3 +40,12 @@ class PasswordChange(serializers.Serializer):
             raise serializers.ValidationError("Неверный текущий пароль.")
         validate_password(attrs["new_password"], user)
         return attrs
+
+
+class CheckedRefresh(TokenRefreshSerializer):
+    def validate(self, attrs):
+        token = self.token_class(attrs["refresh"])
+        user = User.objects.filter(pk=token.get(api_settings.USER_ID_CLAIM)).first()
+        if not user or token.get(api_settings.REVOKE_TOKEN_CLAIM) != get_md5_hash_password(user.password):
+            raise AuthenticationFailed("Войдите заново.")
+        return super().validate(attrs)
