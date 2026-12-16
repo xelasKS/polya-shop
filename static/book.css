@@ -1,0 +1,153 @@
+/* Две части знака открываются как миниатюрные книги. */
+.monogram{position:relative;display:block;width:34px;height:34px;flex:none}
+.monogram svg{width:100%;height:100%;overflow:visible}
+.monogram path{transform-box:fill-box;transform-origin:center}
+.mini{
+  position:absolute;top:6px;left:2px;width:32px;height:23px;opacity:0;
+  border-radius:4px;background:#1262df;box-shadow:0 2px 4px #003f992b;
+  perspective:90px;pointer-events:none;
+}
+.mini:last-child{background:#3846bd}
+.mini:before,.mini:after,.mini i{
+  content:"";position:absolute;top:2px;bottom:3px;width:45%;
+  background:linear-gradient(90deg,#cddfff,#fff 35%);border-radius:1px 3px 2px 0;
+  left:50%;transform-origin:left center;box-shadow:0 1px 0 #9abde6;
+}
+.mini:before{transform:rotateY(180deg)}
+.mini i{z-index:1;background:linear-gradient(90deg,#bed5ff,#fff);border-right:1px solid #81acdf}
+.mini i:nth-child(2){--lag:.16s}
+.mini i:nth-child(3){--lag:.32s}
+@media(prefers-reduced-motion:no-preference){
+  .monogram{animation:unfold .8s var(--ease)}
+  .brand{transition:transform .48s var(--ease)}
+  .logo:is(:hover,:focus-visible) .brand{transform:translateX(26px)}
+  .piece-l,.mini:first-of-type{--shift:-19px;--angle:-12deg}
+  .piece-r,.mini:last-of-type{--shift:19px;--angle:12deg}
+  .monogram path,.mini{transition:opacity .25s,transform .52s var(--ease)}
+  .logo:is(:hover,:focus-visible) path{
+    transform:translateX(var(--shift)) rotate(var(--angle)) scale(.85);
+    opacity:0;transition:transform .5s var(--ease),opacity .22s .16s;
+  }
+  .mini{transform:scale(.4)}
+  .logo:is(:hover,:focus-visible) .mini{
+    opacity:1;transform:translateX(var(--shift)) rotate(var(--angle)) scale(1.08);
+    transition:transform .55s var(--ease),opacity .18s .14s;
+  }
+  .logo:is(:hover,:focus-visible) .mini i{
+    animation:flip-mini 1.85s cubic-bezier(.4,0,.2,1) calc(.34s + var(--lag,0s)) infinite;
+  }
+  .logo:is(:hover,:focus-visible) .mini:last-child i{animation-delay:calc(.57s + var(--lag,0s))}
+  @keyframes flip-mini{
+    0%{transform:rotateY(0)}
+    26%{transform:rotateY(-84deg) skewY(-12deg);background:#a7cfff}
+    52%,100%{transform:rotateY(-180deg)}
+  }
+}
+
+/* Витрина */
+.showcase{
+  text-align:center;isolation:isolate;position:relative;padding:clamp(28px,5vh,66px) 0 35px;
+  --book-width:min(92%,900px,115vh);
+}
+.showcase:before{
+  content:"";position:absolute;z-index:-1;inset:0 calc((100% - 100vw)/2);
+  background:radial-gradient(ellipse at 54% 64%,#ccdfff 0%,#edf3ff 43%,#f5f7fc 68%,#fff 100%);
+}
+body{overflow-x:clip}
+.showcase h1{font-size:clamp(42px,5.1vw,78px);letter-spacing:-.055em;margin:0 0 clamp(26px,4vh,50px)}
+.volume{
+  width:var(--book-width);aspect-ratio:2.16;margin:auto;position:relative;perspective:4300px;
+  border-radius:20px;background:linear-gradient(90deg,#5c8cdd,#113683 50%,#5989e2);
+  box-shadow:0 2px 0 #224694,0 18px 37px -16px #10367f80,0 35px 60px -33px #05287770;
+  touch-action:pan-y;
+}
+.spread{position:absolute;inset:5px 6px 10px;display:flex;color:var(--ink);border-radius:16px}
+.spread:hover{color:inherit}
+.paper{
+  width:50%;height:100%;position:relative;overflow:hidden;
+  background:white;display:flex;flex-direction:column;justify-content:center;
+  box-shadow:0 1px 0 #d8ddea,0 3px 0 #fafafa,0 4px 0 #b7bfd2;
+}
+.copy{
+  text-align:left;align-items:flex-start;padding:4% 5.5%;border-radius:15px 2px 2px 15px;
+  background:linear-gradient(90deg,#fff 0%,#fff 78%,#fafbfe 89%,#f2f4fa 96%,#d1d6df 100%);
+}
+.picture{
+  align-items:center;border-radius:2px 15px 15px 2px;
+  background:linear-gradient(90deg,#c4cad7,#edf0f7 4%,#fff 20%,#fff);
+}
+.picture .art{width:82%;max-height:94%;mix-blend-mode:multiply}
+.folio{position:absolute;bottom:5%;right:6%;font-size:13px;color:#686d77;font-variant-numeric:tabular-nums}
+.rank{font-size:clamp(12px,1.25vw,16px);font-weight:600;color:#0066cc}
+.copy h2{font-size:clamp(29px,3.55vw,49px);margin:12px 0;line-height:1.04}
+.copy p{color:#5c6370;font-size:clamp(15px,1.5vw,19px);line-height:1.4}
+.copy p,.copy h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.book-price{font-size:clamp(19px,2.1vw,27px);margin:6% 0 4%;letter-spacing:-.04em}
+.book-price del{font-size:.7em;letter-spacing:0;margin-left:5px}
+.view-link{color:#0066cc;font-weight:500}
+.spread:hover .view-link{text-decoration:underline}
+.leaf{
+  position:absolute;top:5px;bottom:10px;width:calc(50% - 6px);transform-style:preserve-3d;
+  z-index:1;pointer-events:none;
+}
+.forward{left:50%;transform-origin:left}
+.reverse{right:50%;transform-origin:right}
+.leaf .paper{position:absolute;inset:0;width:100%;backface-visibility:hidden}
+.leaf .copy{padding:8% 11%}
+.leaf .paper:nth-child(2){transform:rotateY(180deg)}
+.leaf .paper:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#10204744,transparent);animation:paper-shadow 1s both}
+@keyframes paper-shadow{0%,100%{opacity:0}45%{opacity:.8}}
+.book-controls,.markers{display:flex;align-items:center;justify-content:center}
+.book-controls{gap:15px;margin:36px auto 14px}
+.book-controls button{
+  color:#303747;background:#ffffffc9;border:0;width:40px;height:40px;padding:0;
+  display:grid;place-content:center;font:28px/1 Arial,sans-serif;
+}
+.book-controls button:hover{background:#fff;color:#0066cc}
+.book-controls .playback{font:600 15px/1 Arial,sans-serif}
+.markers{padding:0 10px;background:#ffffffc9;border-radius:24px}
+.markers button,.markers button:hover{width:25px;background:transparent}
+.markers button:after{content:"";width:8px;height:8px;border-radius:8px;background:#b3bac9;transition:.35s var(--ease)}
+.markers button[aria-current=true]:after{width:21px;background:#1d1d1f}
+.browse{display:inline-block;font-size:16px;color:#06c;margin-top:6px}
+.browse span{font-size:21px;vertical-align:-1px}
+.browse:hover{text-decoration:underline}
+.book-controls[hidden]+.browse{margin-top:35px}
+@media(prefers-reduced-motion:no-preference){
+  .showcase h1{animation:enter .8s var(--ease) backwards}
+  .volume{animation:lift .9s .07s var(--ease) backwards}
+  .book-controls,.browse{animation:enter .75s .18s var(--ease) backwards}
+}
+@media(max-width:940px),(max-height:680px){
+  .showcase{--book-width:100%}
+  .volume{aspect-ratio:2}
+  .copy h2{font-size:clamp(24px,4vw,40px)}
+  .copy p{font-size:15px;-webkit-line-clamp:2}
+}
+@media(max-width:680px){
+  .home-link{display:none}
+  .monogram{width:29px;height:29px}
+  .mini{width:26px;height:20px;left:1px;top:4px}
+  .logo{margin-left:6px}
+  .piece-l,.mini:first-of-type{--shift:-15px;--angle:-10deg}
+  .piece-r,.mini:last-of-type{--shift:15px;--angle:10deg}
+  .showcase{padding:40px 0 26px}
+  .showcase h1{font-size:clamp(30px,8vw,44px)}
+  .volume{aspect-ratio:1.42;border-radius:13px}
+  .paper{border-radius:9px}
+  .copy{border-radius:9px 0 0 9px;padding:4%}
+  .leaf .copy{padding:8%}
+  .picture{border-radius:0 9px 9px 0}
+  .copy h2{font-size:clamp(19px,5vw,31px);margin:10px 0;line-height:1.12}
+  .copy p{display:none}
+  .book-price{font-size:18px;margin:4px 0 10px}
+  .rank,.folio{font-size:11px}
+  .picture .art{width:96%}
+  .view-link{font-size:14px}
+  .book-controls{gap:7px;margin:29px 0 10px}
+  .markers{padding:0 5px}
+  .markers button{width:21px}
+  .markers button[aria-current=true]:after{width:17px}
+  .book-controls>button{width:34px;height:34px}
+}
+@media(max-width:370px){.markers button{width:18px}.book-price del{display:none}.logo .brand{font-size:19px}}

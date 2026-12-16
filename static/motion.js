@@ -26,7 +26,7 @@ function updateHero() {
   queued = false;
   const hero = document.querySelector('.hero');
   if (!hero || reduced.matches) return;
-  const progress = Math.min(1, Math.max(0, window.scrollY / hero.offsetHeight));
+  const progress = Math.min(1, Math.max(0, (window.scrollY - hero.offsetTop + 54) / hero.offsetHeight));
   hero.style.setProperty('--drift', 32 * progress + 'px');
   hero.style.setProperty('--zoom', 1 - .1 * progress);
   hero.style.setProperty('--text-drift', -28 * progress + 'px');

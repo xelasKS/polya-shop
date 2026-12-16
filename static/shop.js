@@ -1,3 +1,4 @@
+import {mountBook, closeBook} from './book.js';
 import {api, all, signed, logout} from './api.js';
 import {watchCards, cartFeedback} from './motion.js';
 import * as cart from './cart.js';
@@ -30,8 +31,10 @@ function cards(products) {
     <div class="row"><span>${price(p)}</span><button data-add="${p.id}">В корзину</button></div>
     </article>`).join('')+'</div>';
 }
-async function home() {
-  const [categories,promos] = await Promise.all([all('categories/'),all('promotions/?active=1')]);
+async function home(landing) {
+  const [categories,promos,selection] = await Promise.all([
+    all('categories/'), all('promotions/?active=1'), landing ? api('bestsellers/') : null
+  ]);
   const featured = promos[0];
   const title = featured?.title || 'Поля для идей';
   const split = title.lastIndexOf(' ') + 1;
@@ -62,6 +65,7 @@ async function home() {
     </form>
     <section id="results" aria-live="polite"></section>
   </section>`;
+  if (selection) mountBook(app, selection, esc, price);
   const form = document.querySelector('#filters');
   const toggle = document.querySelector('.filter-toggle');
   toggle.onclick = () => {
@@ -92,7 +96,7 @@ async function product(id) {
   const p = await api('products/'+id+'/');
   const reviews = await all('reviews/?product='+id);
   if (signed()) await api('history/', 'POST', {product:id});
-  app.innerHTML = `<a href="#home">← Каталог</a><section class="detail">${art(p)}<div>
+  app.innerHTML = `<a href="#catalog">← Каталог</a><section class="detail">${art(p)}<div>
     <small>${esc(p.category_name)}</small><h1>${esc(p.name)}</h1><p>${esc(p.description)}</p>
     <p>${price(p)}</p><button data-add="${id}">В корзину</button></div></section>
     <h2>Отзывы · ${reviews.length}</h2>${reviews.map(r=>`<p class="line"><b>${esc(r.author)}</b> · ★ ${r.stars}<br>${esc(r.text)}</p>`).join('')}
@@ -110,7 +114,7 @@ async function basket() {
     '<h2>Итого '+rub(entries.reduce((sum,i)=>sum+i.subtotal,0))+'</h2>'+
     (signed()?`<form id="order" class="stack">${field('recipient','Получатель')}${field('phone','Телефон','tel')}
     ${field('address','Адрес доставки')}<button>Оформить заказ</button></form>`:'<a class="pill" href="#profile">Войти для оформления</a>'):
-    '<p>Здесь пока пусто. <a href="#home">Открыть каталог →</a></p>');
+    '<p>Здесь пока пусто. <a href="#catalog">Открыть каталог →</a></p>');
 }
 async function profile() {
   if (!signed()) {
@@ -129,18 +133,19 @@ async function profile() {
     <h2>Вы смотрели</h2>${history.length?cards(history.map(v=>v.details)):'Откройте товар, чтобы увидеть его здесь.'}`;
 }
 async function render() {
+  closeBook();
   try {
     const [page,id] = location.hash.slice(1).split('/');
     await header();
     if (page==='product') await product(id);
     else if (page==='cart') await basket();
     else if (page==='profile') await profile();
-    else await home();
+    else await home(page !== 'catalog');
     if (page === 'profile') watchCards();
-    if (page === 'catalog') document.querySelector('#catalog').scrollIntoView();
+    if (page === 'catalog') document.querySelector('#catalog').scrollIntoView({behavior:'instant'});
     else window.scrollTo({top:0,behavior:'instant'});
   } catch(e) {
-    app.innerHTML = '<p>'+esc(e.message)+'</p><a href="#home">К каталогу →</a>';
+    app.innerHTML = '<p>'+esc(e.message)+'</p><a href="#catalog">К каталогу →</a>';
   }
 }
 app.addEventListener('click',async event=>{
@@ -191,11 +196,10 @@ app.addEventListener('submit',async event=>{
     await render();
   } catch(e) {notify(e.message);} finally {button.disabled=false;}
 });
-document.querySelector('#catalogLink').addEventListener('click',event=>{
-  event.preventDefault();
-  const catalog = document.querySelector('#catalog');
-  if (catalog) catalog.scrollIntoView();
-  else location.hash='catalog';
-});
+document.querySelectorAll('nav a,footer a').forEach(link => link.addEventListener('click',() => {
+  if (link.hash !== location.hash) return;
+  if (link.hash === '#catalog') document.querySelector('#catalog')?.scrollIntoView();
+  else window.scrollTo({top:0});
+}));
 window.addEventListener('hashchange',render);
 render();
