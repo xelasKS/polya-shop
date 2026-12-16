@@ -40,3 +40,9 @@ $headers = @{Authorization="Bearer $($tokens.access)"}
 Invoke-RestMethod "$api/cart/" -Headers $headers -Method Post -ContentType application/json -Body '{"product":1,"quantity":2}'
 Invoke-RestMethod "$api/orders/" -Headers $headers -Method Post -ContentType application/json -Body '{"recipient":"Anna","phone":"+79991234567","address":"Moscow"}'
 ```
+
+## Рейтинг продаж
+
+Публичный GET /api/bestsellers/ возвращает два массива товаров. В bestsellers входят до шести лидеров по сумме количества единиц во всех оформленных заказах. При равенстве выше идёт товар с меньшим ID. Если лидеров меньше двух, picks содержит до пяти других товаров по рейтингу. Данные покупателей и объёмы продаж не раскрываются.
+
+Миграция sales.0002 связывает старые строки заказа с товаром только при одном точном совпадении по названию. Удаление товара оставляет цену и название в истории, но исключает его из витрины.

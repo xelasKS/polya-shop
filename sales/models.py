@@ -24,6 +24,7 @@ class Order(models.Model):
 
 
 class OrderLine(models.Model):
+    product = models.ForeignKey(Product, null=True, on_delete=models.SET_NULL)
     order = models.ForeignKey(Order, related_name="lines", on_delete=models.CASCADE)
     name = models.CharField(max_length=120)
     unit_price = models.PositiveIntegerField()

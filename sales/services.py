@@ -23,7 +23,7 @@ def checkout(user, details):
         raise ValidationError("Корзина пуста.")
     order = Order.objects.create(user=user, total=total(items), **details)
     OrderLine.objects.bulk_create([
-        OrderLine(order=order, name=item.product.name,
+        OrderLine(order=order, product=item.product, name=item.product.name,
                   unit_price=item.product.final_price, quantity=item.quantity)
         for item in items
     ])

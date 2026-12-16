@@ -37,3 +37,19 @@ class SalesTest(ShopCase):
         self.login(admin=True)
         self.call("get", path, 404)
         self.assertEqual(self.call("get", "orders/")["count"], 0)
+
+    def test_bestsellers(self):
+        initial = self.call("get", "bestsellers/")
+        self.assertFalse(initial["bestsellers"])
+        self.assertEqual(len(initial["picks"]), 2)
+        self.login()
+        for product, quantity in [(self.product, 2), (self.other, 3), (self.product, 2)]:
+            self.call("post", "cart/", 201, product=product.pk, quantity=quantity)
+            self.call("post", "orders/", 201, **self.details)
+        self.product.name = "Renamed"
+        self.product.save()
+        result = self.call("get", "bestsellers/")
+        self.assertEqual([p["id"] for p in result["bestsellers"]], [self.product.pk, self.other.pk])
+        self.assertFalse(result["picks"])
+        self.product.delete()
+        self.assertEqual(len(self.call("get", "bestsellers/")["bestsellers"]), 1)
