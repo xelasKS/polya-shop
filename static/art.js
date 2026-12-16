@@ -1,6 +1,14 @@
+const photos = ['Тетрадь «Лён»','Карандаши «Лес»','Пенал «Индиго»','Скетчбук «Терра»',
+                'Карандаши «Песок»','Пенал «Мох»','Ежедневник «Ночь»','Карандаши «Мак»'];
 const colors = ['#273b51','#78918b','#375a41','#384877','#ad5136','#c49343','#647148','#262940','#b63332'];
 
 export function art(p) {
+  const index = photos.indexOf(p.name);
+  if (index >= 0) {
+    const x = (index % 4) * 100 / 3;
+    const y = index < 4 ? 0 : 100;
+    return '<div class="art"><div class="photo" style="background-position:'+x+'% '+y+'%"></div></div>';
+  }
   const ink = colors[p.id % colors.length];
   const paper = ['#e5e9dc','#efe5d7','#e4e8ed'][p.id % 3];
   let shape = `<rect x="83" y="38" width="140" height="179" rx="7" fill="#fffbeb"/>

@@ -21,25 +21,59 @@ async function header() {
 }
 function cards(products) {
   return '<div class="grid">'+products.map(p=>`<article>
-    <a href="#product/${p.id}" style="position:relative;display:block">${art(p)}
+    <a href="#product/${p.id}" class="card-link">${art(p)}
     ${p.discount?'<span class="badge">−'+p.discount+'%</span>':''}
-    <div class="row"><small>${esc(p.category_name)}</small><small>${p.rating?'★ '+p.rating.toFixed(1):'Нет оценок'}</small></div>
+    <div class="row meta"><small>${esc(p.category_name)}</small><small>${p.rating?'★ '+p.rating.toFixed(1):''}</small></div>
     <h3>${esc(p.name)}</h3></a>
     <div class="row"><span>${price(p)}</span><button data-add="${p.id}">В корзину</button></div>
     </article>`).join('')+'</div>';
 }
 async function home() {
   const [categories,promos] = await Promise.all([all('categories/'),all('promotions/?active=1')]);
-  app.innerHTML = promos.map(p=>`<section class="hero"><strong>АКЦИЯ · −${p.percent}%</strong>
-    <h1>${esc(p.title)}</h1><button data-promo="${p.id}">Смотреть подборку →</button>
-    ${art({id:4})}</section>`).join('')+`
-    <h2>Каталог</h2><form id="filters"><select name="category" aria-label="Категория"><option value="">Все категории</option>
-    ${categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
-    <input type="number" min="0" name="min_price" placeholder="От, ₽"><input type="number" min="0" name="max_price" placeholder="До, ₽">
-    <select name="min_rating" aria-label="Рейтинг"><option value="">Все оценки</option><option value="4">★ от 4</option><option value="3">★ от 3</option></select>
-    <input type="hidden" name="promotion"><button>Применить</button><button class="soft" type="button" data-reset>Сбросить</button></form>
-    <section id="results"></section>`;
+  const featured = promos[0];
+  const deadline = featured && new Date(featured.ends_at).toLocaleDateString('ru-RU',{month:'long',day:'numeric'});
+  app.innerHTML = `<section class="hero">
+    <div class="intro">
+      <h1>${featured?esc(featured.title):'Поля для идей'}</h1>
+      <p>${featured?'Скидка '+featured.percent+'% до '+deadline:'Блокноты, карандаши и аксессуары'}</p>
+      <button type="button" data-promo="${featured?.id || ''}">${featured?'Смотреть подборку':'К покупкам'}</button>
+    </div>
+    <img src="/static/hero.png" width="1536" height="1024" alt="Три блокнота в синих обложках и карандаш" fetchpriority="high">
+  </section>
+  <section id="catalog">
+    <div class="row"><h2>Каталог</h2>
+    <button class="filter-toggle" type="button" aria-expanded="false" aria-controls="filters">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Фильтры</button></div>
+    <div class="tabs">
+      <button type="button" data-category="" aria-pressed="true">Все товары</button>
+      ${categories.map(c=>`<button type="button" data-category="${c.id}">${esc(c.name)}</button>`).join('')}
+      ${promos.map(p=>`<button type="button" data-promo="${p.id}">${esc(p.title)} −${p.percent}%</button>`).join('')}
+    </div>
+    <form id="filters" hidden>
+      <input type="hidden" name="category"><input type="hidden" name="promotion">
+      <input type="number" min="0" name="min_price" aria-label="Цена от" placeholder="От, ₽">
+      <input type="number" min="0" name="max_price" aria-label="Цена до" placeholder="До, ₽">
+      <select name="min_rating" aria-label="Рейтинг"><option value="">Все оценки</option><option value="4">★ от 4</option><option value="3">★ от 3</option></select>
+      <button>Применить</button><button class="soft" type="button" data-reset>Сбросить</button>
+    </form>
+    <section id="results" aria-live="polite"></section>
+  </section>`;
+  const form = document.querySelector('#filters');
+  const toggle = document.querySelector('.filter-toggle');
+  toggle.onclick = () => {
+    form.hidden = !form.hidden;
+    toggle.setAttribute('aria-expanded', String(!form.hidden));
+  };
   await filter(1);
+}
+function selectTab(category='', promotion='') {
+  const form = document.querySelector('#filters');
+  form.elements.category.value = category;
+  form.elements.promotion.value = promotion;
+  for (const tab of document.querySelectorAll('.tabs button')) {
+    const active = promotion ? tab.dataset.promo === promotion : tab.dataset.category === category;
+    tab.setAttribute('aria-pressed',String(active));
+  }
 }
 async function filter(page) {
   const query = new URLSearchParams(new FormData(document.querySelector('#filters')));
@@ -64,7 +98,7 @@ async function product(id) {
 async function basket() {
   const entries = await cart.items();
   app.innerHTML = '<h1>Корзина</h1>'+(entries.length?entries.map(i=>`
-    <div class="row line"><a href="#product/${i.details.id}">${esc(i.details.name)}</a><div class="actions">
+    <div class="row line"><a class="cart-product" href="#product/${i.details.id}">${art(i.details)}${esc(i.details.name)}</a><div class="actions">
     <button class="soft" data-item="${i.id}" data-qty="${i.quantity-1}">−</button>${i.quantity}
     <button class="soft" data-item="${i.id}" data-qty="${i.quantity+1}">+</button>
     <b>${rub(i.subtotal)}</b><button class="soft" data-item="${i.id}" data-qty="0">Удалить</button></div></div>`).join('')+
@@ -97,7 +131,8 @@ async function render() {
     else if (page==='cart') await basket();
     else if (page==='profile') await profile();
     else await home();
-    window.scrollTo(0,0);
+    if (page === 'catalog') document.querySelector('#catalog').scrollIntoView();
+    else window.scrollTo(0,0);
   } catch(e) {
     app.innerHTML = '<p>'+esc(e.message)+'</p><a href="#home">К каталогу →</a>';
   }
@@ -111,13 +146,15 @@ app.addEventListener('click',async event=>{
     if (d.add) {await cart.add(+d.add); await header(); notify('Товар добавлен в корзину');}
     if (d.item) {await cart.change(d.item,+d.qty); await basket(); await header();}
     if ('logout' in d) {logout(); await render();}
-    if (d.page) await filter(+d.page);
-    if ('reset' in d || d.promo) {
+    if (d.page) {await filter(+d.page); document.querySelector('#catalog').scrollIntoView();}
+    if ('reset' in d || 'promo' in d || 'category' in d) {
       const form = document.querySelector('#filters');
-      form.reset();
-      form.elements.promotion.value = d.promo || '';
+      if ('reset' in d || button.closest('.hero')) form.reset();
+      selectTab(d.category, d.promo);
       await filter(1);
-      form.scrollIntoView();
+      if (button.closest('.hero')) document.querySelector('#catalog').scrollIntoView();
+      const tab = document.querySelector('.tabs [aria-pressed=true]');
+      if (tab) tab.parentElement.scrollLeft = tab.offsetLeft - tab.parentElement.offsetLeft;
     }
   } catch(e) {notify(e.message);} finally {button.disabled=false;}
 });
@@ -147,6 +184,12 @@ app.addEventListener('submit',async event=>{
     }
     await render();
   } catch(e) {notify(e.message);} finally {button.disabled=false;}
+});
+document.querySelector('#catalogLink').addEventListener('click',event=>{
+  event.preventDefault();
+  const catalog = document.querySelector('#catalog');
+  if (catalog) catalog.scrollIntoView();
+  else location.hash='catalog';
 });
 window.addEventListener('hashchange',render);
 render();

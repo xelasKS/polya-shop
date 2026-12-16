@@ -1,16 +1,23 @@
 {% load static %}
 <!doctype html>
 <html lang="ru">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <title>Поля — магазин канцтоваров</title>
 <link rel="stylesheet" href="{% static 'style.css' %}">
-<header>
-<a class="logo" href="#home">✳ Поля</a>
-<nav><a href="#home">Каталог</a><a id="profile" href="#profile">Войти</a><a class="pill" href="#cart">Корзина <span id="count"></span></a></nav>
-</header>
+</head>
+<body>
+<header><nav>
+<a class="logo" href="#home"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 6 17 2v19L3 25zM20 4h4v19h-4z"/></svg>Поля</a>
+<a href="#home" id="catalogLink">Каталог</a>
+<a id="profile" href="#profile">Войти</a>
+<a class="bag" href="#cart" aria-label="Корзина"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="14" rx="3"/><path d="M8 7V6a4 4 0 0 1 8 0v1"/></svg><span id="count"></span></a>
+</nav></header>
 <main id="app"></main>
+<footer><span>Поля</span> Канцелярские товары <a href="#home">В магазин ↑</a></footer>
 <div role="status" id="notice" hidden></div>
 <script type="module" src="{% static 'shop.js' %}"></script>
+</body>
 </html>
